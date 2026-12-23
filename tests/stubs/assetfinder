@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+printf "%s\n" "www.$2" "API.$2" "old.$2" "not$2" "cdn.elsewhere.net"

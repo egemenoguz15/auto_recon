@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "deep.$2" > "$4"
