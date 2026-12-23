@@ -1,76 +1,91 @@
-## 🔎 Recon Automation Script
+# AutoRecon
 
-Bu script, hedef bir domain için pasif ve aktif bilgi toplama işlemlerini otomatikleştirmek amacıyla hazırlanmıştır. Subdomain keşfinden canlılık kontrolüne, whatweb analizinden EyeWitness ekran görüntülerine kadar pek çok işlemi tek komutla gerçekleştirir.
+Runs the usual reconnaissance tools against one domain, in order, and shows the results in a local web dashboard. The scan itself is a plain Bash script, so it also works on its own.
 
-### 🚀 Özellikler
+> **Only scan domains you own or have written permission to test.** Port scans and mass requests against other people's systems can be illegal.
 
-* Subdomain toplama (Assetfinder, Amass, Sublist3r, certspotter)
-* Canlı subdomain tespiti (httprobe)
-* Subdomain takeover kontrolü (subjack)
-* Web teknolojileri analizi (WhatWeb)
-* Wayback Machine üzerinden geçmiş URL analizi
-* Nmap port taraması
-* EyeWitness ile ekran görüntüleri
-* Renkli çıktılar, zaman damgaları ve log kaydı
-* Dosya & klasör yapısında düzenlilik
+![Dashboard after a finished scan: seven steps, totals, a takeover warning and a table of live hosts](docs/dashboard.jpg)
 
----
+*The screenshots show made-up results for `example.com`.*
 
-### 📦 Gereken Araçlar
+<details>
+<summary>On a phone-sized screen, dark theme</summary>
 
-Script'in sorunsuz çalışabilmesi için aşağıdaki araçların kurulu olması gerekir:
+<img src="docs/phone.jpg" width="300" alt="The same dashboard in a narrow window with the dark theme">
 
-| Tool          | Açıklama                          |
-| ------------- | --------------------------------- |
-| `assetfinder` | Subdomain keşfi                   |
-| `amass`       | Gelişmiş subdomain toplama        |
-| `sublist3r`   | 3. seviye domain subdomain tarama |
-| `httprobe`    | Canlı domain kontrolü             |
-| `waybackurls` | WaybackMachine URL arşivi         |
-| `whatweb`     | Web teknolojileri tanımlayıcı     |
-| `nmap`        | Port tarama                       |
-| `subjack`     | Subdomain takeover kontrolü       |
-| `EyeWitness`  | Ekran görüntüsü alma aracı        |
+</details>
 
-Kurulum için çoğu aracı aşağıdaki gibi yükleyebilirsin:
+## What it does
+
+| Step | Tool | Result |
+|---|---|---|
+| Subdomains | assetfinder, amass, certspotter, sublist3r | One merged list, limited to the target domain |
+| Live hosts | httprobe | Hosts that answer on port 80 or 443 |
+| Takeover | subjack | Subdomains that may point to abandoned services |
+| Technologies | whatweb | Servers, frameworks and versions |
+| Archived URLs | waybackurls | Old URLs, query parameters, and lists per file type |
+| Open ports | nmap | The 100 most common ports |
+| Screenshots | EyeWitness | An HTML report with one image per site |
+
+A missing tool is not an error: its step is marked as skipped and the scan goes on.
+
+## Setup
+
+Made for Linux (Kali, Debian, Ubuntu) or WSL. Needs Bash and Python 3.11 or newer.
 
 ```bash
-sudo apt install nmap whatweb
+git clone https://github.com/egemenoguz15/auto_recon.git
+cd auto_recon
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e .
+```
 
+Install the scanners you want to use:
+
+```bash
+sudo apt install nmap whatweb amass sublist3r eyewitness   # package names on Kali
 go install github.com/tomnomnom/assetfinder@latest
 go install github.com/tomnomnom/httprobe@latest
 go install github.com/tomnomnom/waybackurls@latest
 go install github.com/haccer/subjack@latest
 ```
 
-Diğerleri için:
+## Usage
+
+Dashboard, at http://localhost:5000:
 
 ```bash
-# Amass
-sudo snap install amass
-
-# Sublist3r
-git clone https://github.com/aboul3la/Sublist3r.git
-cd Sublist3r && pip install -r requirements.txt
-
-# EyeWitness
-git clone https://github.com/FortyNorthSecurity/EyeWitness.git
-cd EyeWitness && sudo ./setup.sh
+autorecon                        # options: --port 8080 --output ~/scans
 ```
 
----
-
-### 🛠 Kullanım
+Script only:
 
 ```bash
-chmod +x recon.sh
-./recon.sh example.com
+./recon.sh example.com           # writes to results/example.com/
 ```
 
-Tüm çıktı ve sonuçlar `example.com/recon/` klasörü altında kaydedilecektir.
+Optional environment variables: `EYEWITNESS` (path to `EyeWitness.py`), `SUBJACK_FINGERPRINTS` (path to `fingerprints.json`), `AMASS_TIMEOUT` (default `15m`).
 
----
+## Safety of the dashboard
 
-### ✍️ Yazar
+Anyone who can open the dashboard can start scans from your computer, so it:
 
-📌 GitHub: [egemenoguz15](https://github.com/egemenoguz15)
+- listens on `127.0.0.1` only and refuses requests for other host names,
+- accepts only valid domain names and never passes user input through a shell,
+- shows scanned content as plain text, and opens EyeWitness reports in a sandbox.
+
+There is no login. Do not put it on a public server.
+
+## Development
+
+```bash
+pip install pytest ruff
+pytest
+ruff check .
+```
+
+The tests run the real script with fake scanners from `tests/stubs`, so they never touch the network.
+
+## Türkçe özet
+
+Tek bir alan adı için alt alan adı keşfi, canlılık, teknoloji, arşiv ve port taramalarını sırayla çalıştırır, sonuçları yerel bir web panelinde gösterir. Yalnızca size ait olan veya test izniniz bulunan alan adlarında kullanın.

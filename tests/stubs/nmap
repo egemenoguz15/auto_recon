@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+while (($#)); do case "$1" in -iL) i="$2";; -oA) o="$2";; esac; shift; done
+{ echo "<nmaprun>"; while read -r h; do echo "<host><address addr=\"192.0.2.1\"/><hostnames><hostname name=\"$h\" type=\"user\"/></hostnames><ports><port portid=\"443\"><state state=\"open\"/><service name=\"https\"/></port><port portid=\"22\"><state state=\"closed\"/></port></ports></host>"; done < "$i"; echo "</nmaprun>"; } > "$o.xml"

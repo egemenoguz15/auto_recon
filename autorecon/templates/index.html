@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>AutoRecon</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" type="module"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">AutoRecon</a>
+    <span class="where">Running on this computer only</span>
+  </header>
+
+  <main>
+    <form id="start" novalidate>
+      <label for="domain">Domain to scan</label>
+      <div class="field">
+        <input id="domain" name="domain" placeholder="example.com" autocomplete="off"
+               autocapitalize="none" spellcheck="false" inputmode="url" aria-describedby="error">
+        <button type="submit">Start scan</button>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="authorised">
+        <span>I own this domain or have written permission to test it</span>
+      </label>
+      <p id="error" class="error" role="alert"></p>
+    </form>
+
+    <div class="columns">
+      <nav aria-labelledby="scans-title">
+        <h2 id="scans-title">Scans</h2>
+        <ul id="scans"></ul>
+      </nav>
+
+      <section id="scan" hidden aria-labelledby="scan-title">
+        <div class="scan-head">
+          <h1 id="scan-title"></h1>
+          <p id="scan-state" role="status"></p>
+        </div>
+
+        <ol id="steps"></ol>
+
+        <div id="results" hidden>
+          <dl id="numbers"></dl>
+          <div id="takeovers" class="alert" hidden>
+            <h2>Possible subdomain takeovers</h2>
+            <ul></ul>
+          </div>
+          <div class="hosts-head">
+            <h2 id="hosts-title">Live hosts</h2>
+            <a id="screenshots" hidden target="_blank" rel="noopener">Open screenshots</a>
+          </div>
+          <table id="hosts" aria-labelledby="hosts-title">
+            <thead><tr><th>Host</th><th>Open ports</th><th>Technologies</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <details id="others">
+            <summary></summary>
+            <ul></ul>
+          </details>
+        </div>
+      </section>
+
+      <p id="empty" class="empty" hidden>No scans yet. Results will appear here.</p>
+    </div>
+  </main>
+</body>
+</html>

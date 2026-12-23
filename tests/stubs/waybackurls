@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+printf "%s\n" "https://www.example.com/a.js?v=1" "https://www.example.com/page.html" "https://www.example.com/s?q=1" "https://www.example.com/app.json"

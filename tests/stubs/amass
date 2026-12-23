@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "dev.$3 (FQDN) --> a_record --> 192.0.2.7 (IPAddress)"; echo "db.dev.$3 (FQDN) --> cname_record --> host.cloud.test (FQDN)"

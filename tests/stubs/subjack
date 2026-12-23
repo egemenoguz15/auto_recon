@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo "[GITHUB] old.example.com"
